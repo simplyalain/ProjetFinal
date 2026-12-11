@@ -10,34 +10,46 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Cyan,
+    onPrimary = BleuMarine,
+    secondary = GrisClair,
+    onSecondary = BleuMarine,
+    tertiary = CyanClair,
+    onTertiary = BleuMarine,
+    background = FondNuit,
+    onBackground = TexteNuit,
+    surface = SurfaceNuit,
+    onSurface = TexteNuit,
+    surfaceVariant = BleuMarineClair,
+    onSurfaceVariant = GrisClair,
+    surfaceContainerHighest = CarteNuit
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = BleuMarine,
     onPrimary = Color.White,
+    secondary = GrisArdoise,
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiary = Cyan,
+    onTertiary = BleuMarine,
+    background = FondJour,
+    onBackground = BleuMarine,
+    surface = Color.White,
+    onSurface = BleuMarine,
+    surfaceVariant = CarteJour,
+    onSurfaceVariant = BleuMarineClair,
+    surfaceContainerHighest = CarteJour
 )
+
 
 @Composable
 fun FlightSearchTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
