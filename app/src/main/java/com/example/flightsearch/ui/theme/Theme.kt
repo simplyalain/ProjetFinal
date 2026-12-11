@@ -1,53 +1,66 @@
 package com.example.flightsearch.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+
+
+// PALETTE DU MODE SOMBRE
+
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = BleuClairPale,
+    secondary = TurquoisePale,
+    tertiary = VertFavori,
+
+    background = BleuMarineFonce,
+    surface = BleuMarineFonce,
+
+    onPrimary = BleuMarineFonce,
+    onSecondary = BleuMarineFonce,
+    onTertiary = Color.White,
+
+    onBackground = GrisClair,
+    onSurface = GrisClair
 )
+
+
+// PALETTE DU MODE CLAIR
+
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = BleuMarine,
+    secondary = BleuPale,
+    tertiary = VertFavori,
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    background = BlancCasse,
+    surface = BlancCasse,
+
     onPrimary = Color.White,
-    onSecondary = Color.White,
+    onSecondary = BleuMarine,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+
+    onBackground = BleuMarine,
+    onSurface = BleuMarine
 )
+
+
+// THÈME PRINCIPAL DE L'APPLICATION
 
 @Composable
 fun FlightSearchTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    // Sélection du thème selon le mode du téléphone
+    val colorScheme = if (darkTheme) {
+        DarkColorScheme
+    } else {
+        LightColorScheme
     }
 
     MaterialTheme(
