@@ -1,3 +1,4 @@
+
 package com.example.flightsearch.data
 
 import android.database.sqlite.SQLiteConstraintException
@@ -17,12 +18,24 @@ sealed interface ResultatAuth {
 }
 
 interface AuthRepository {
-    /** L'id de l'utilisateur connecté, ou null s'il n'y en a pas (ou si son compte n'existe plus). */
+
+    /**
+     * L'id de l'utilisateur connecté, ou null s'il n'y en a pas
+     * (ou si son compte n'existe plus).
+     */
     val utilisateurCourantId: Flow<Long?>
 
-    suspend fun inscrire(nom: String, courriel: String, motDePasse: String, role: Role): ResultatAuth
+    suspend fun inscrire(
+        nom: String,
+        courriel: String,
+        motDePasse: String,
+        role: Role
+    ): ResultatAuth
 
-    suspend fun connecter(courriel: String, motDePasse: String): ResultatAuth
+    suspend fun connecter(
+        courriel: String,
+        motDePasse: String
+    ): ResultatAuth
 
     suspend fun deconnecter()
 }
@@ -33,12 +46,13 @@ class LocalAuthRepository(
 ) : AuthRepository {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override val utilisateurCourantId: Flow<Long?> = preferences.utilisateurCourantId
-        .flatMapLatest { id ->
-            if (id == null) flowOf(null)
-            else compteDao.getUtilisateur(id).map { it?.id }   // null si le compte a été supprimé
-        }
-        .distinctUntilChanged()
+    override val utilisateurCourantId: Flow<Long?> =
+        preferences.utilisateurCourantId
+            .flatMapLatest { id ->
+                if (id == null) flowOf(null)
+                else compteDao.getUtilisateur(id).map { it?.id }
+            }
+            .distinctUntilChanged()
 
     override suspend fun inscrire(
         nom: String,
@@ -46,17 +60,26 @@ class LocalAuthRepository(
         motDePasse: String,
         role: Role
     ): ResultatAuth {
+
         val courrielNormalise = normaliser(courriel)
+
         if (compteDao.getUtilisateurParCourriel(courrielNormalise) != null) {
             return ResultatAuth.Echec(ErreurAuth.COURRIEL_DEJA_UTILISE)
         }
 
         val sel = MotDePasse.genererSel()
-        val hash = withContext(Dispatchers.Default) { MotDePasse.hacher(motDePasse, sel) }
+
+        val hash = withContext(Dispatchers.Default) {
+            MotDePasse.hacher(motDePasse, sel)
+        }
 
         val id = try {
             compteDao.creerCompte(
-                Utilisateur(courriel = courrielNormalise, motDePasseHash = hash, sel = sel),
+                Utilisateur(
+                    courriel = courrielNormalise,
+                    motDePasseHash = hash,
+                    sel = sel
+                ),
                 nom.trim(),
                 role
             )
@@ -64,20 +87,38 @@ class LocalAuthRepository(
             return ResultatAuth.Echec(ErreurAuth.COURRIEL_DEJA_UTILISE)
         }
 
-        preferences.sauvegarderUtilisateurCourant(id)
+        // Le compte est créé, mais l'utilisateur n'est pas connecté.
         return ResultatAuth.Succes(id)
     }
 
-    override suspend fun connecter(courriel: String, motDePasse: String): ResultatAuth {
-        val utilisateur = compteDao.getUtilisateurParCourriel(normaliser(courriel))
-            ?: return ResultatAuth.Echec(ErreurAuth.IDENTIFIANTS_INCORRECTS)
+    override suspend fun connecter(
+        courriel: String,
+        motDePasse: String
+    ): ResultatAuth {
+
+        val utilisateur =
+            compteDao.getUtilisateurParCourriel(normaliser(courriel))
+                ?: return ResultatAuth.Echec(
+                    ErreurAuth.IDENTIFIANTS_INCORRECTS
+                )
 
         val valide = withContext(Dispatchers.Default) {
-            MotDePasse.verifier(motDePasse, utilisateur.sel, utilisateur.motDePasseHash)
+            MotDePasse.verifier(
+                motDePasse,
+                utilisateur.sel,
+                utilisateur.motDePasseHash
+            )
         }
-        if (!valide) return ResultatAuth.Echec(ErreurAuth.IDENTIFIANTS_INCORRECTS)
 
+        if (!valide) {
+            return ResultatAuth.Echec(
+                ErreurAuth.IDENTIFIANTS_INCORRECTS
+            )
+        }
+
+        // La session est créée uniquement après une connexion réussie.
         preferences.sauvegarderUtilisateurCourant(utilisateur.id)
+
         return ResultatAuth.Succes(utilisateur.id)
     }
 
@@ -85,5 +126,6 @@ class LocalAuthRepository(
         preferences.sauvegarderUtilisateurCourant(null)
     }
 
-    private fun normaliser(courriel: String) = courriel.trim().lowercase()
+    private fun normaliser(courriel: String) =
+        courriel.trim().lowercase()
 }

@@ -17,7 +17,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class ErreurProfil { NOM_VIDE, PHOTO_ECHEC }
+enum class ErreurProfil {
+    NOM_VIDE,
+    PHOTO_ECHEC
+}
+
+fun ErreurProfil.message(): String = when (this) {
+    ErreurProfil.NOM_VIDE -> "Veuillez saisir votre nom."
+    ErreurProfil.PHOTO_ECHEC -> "Impossible d'enregistrer la photo."
+}
 
 /**
  * Les champs nom / role / photoChemin sont le BROUILLON du formulaire d'édition.

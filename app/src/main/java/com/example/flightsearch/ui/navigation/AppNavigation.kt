@@ -4,24 +4,29 @@ package com.example.flightsearch.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 
-import com.example.flightsearch.ui.comptes.RoutesComptes
-import com.example.flightsearch.ui.comptes.EtatSession
+import com.example.flightsearch.ui.comptes.AuthViewModel
 import com.example.flightsearch.ui.comptes.ConnexionScreen
+import com.example.flightsearch.ui.comptes.EtatSession
 import com.example.flightsearch.ui.comptes.InscriptionScreen
 import com.example.flightsearch.ui.comptes.ProfilScreen
-import com.example.flightsearch.ui.FlightSearchScreen
+import com.example.flightsearch.ui.comptes.RoutesComptes
+import com.example.flightsearch.ui.FlightSearchApp
 
 @Composable
 fun AppNavigation(
     etatSession: EtatSession
 ) {
     val navController = rememberNavController()
+
+    val authViewModel: AuthViewModel =
+        viewModel(factory = AuthViewModel.Factory)
 
     NavHost(
         navController = navController,
@@ -44,11 +49,22 @@ fun AppNavigation(
         }
 
         composable(RoutesComptes.PROFIL) {
-            ProfilScreen()
+            ProfilScreen(
+                onRetourAccueil = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable(RoutesComptes.ACCUEIL) {
-            FlightSearchScreen()
+            FlightSearchApp(
+                onVersProfil = {
+                    navController.navigate(RoutesComptes.PROFIL)
+                },
+                onDeconnexion = {
+                    authViewModel.deconnecter()
+                }
+            )
         }
     }
 

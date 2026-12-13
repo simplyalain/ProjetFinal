@@ -1,3 +1,4 @@
+
 package com.example.flightsearch.ui.comptes
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,24 +34,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.flightsearch.data.Role
 
-/** Écran du profil : consulter, créer, modifier (nom, photo, rôle) et supprimer le compte. */
+/** Écran du profil : consulter, créer, modifier et supprimer le compte. */
 @Composable
 fun ProfilScreen(
+    onRetourAccueil: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfilViewModel = viewModel(factory = ProfilViewModel.Factory)
 ) {
     val etat by viewModel.uiState.collectAsState()
 
-    // Sélecteur de photo du système : aucune permission nécessaire
+    // Sélecteur de photo du système
     val lanceurPhoto = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        if (uri != null) viewModel.choisirPhoto(uri.toString())
+        if (uri != null) {
+            viewModel.choisirPhoto(uri.toString())
+        }
     }
 
     ProfilContenu(
@@ -62,12 +65,15 @@ fun ProfilScreen(
         onRole = viewModel::majRole,
         onChoisirPhoto = {
             lanceurPhoto.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                PickVisualMediaRequest(
+                    ActivityResultContracts.PickVisualMedia.ImageOnly
+                )
             )
         },
         onRetirerPhoto = viewModel::retirerPhoto,
         onDeconnexion = viewModel::deconnecter,
         onSupprimerCompte = viewModel::supprimerCompte,
+        onRetourAccueil = onRetourAccueil,
         modifier = modifier
     )
 }
@@ -85,12 +91,25 @@ fun ProfilContenu(
     onRetirerPhoto: () -> Unit,
     onDeconnexion: () -> Unit,
     onSupprimerCompte: () -> Unit,
+    onRetourAccueil: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Mon profil") }) }
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("Mon profil")
+                },
+                actions = {
+                    TextButton(onClick = onRetourAccueil) {
+                        Text("Accueil")
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
+
         when {
             etat.chargement -> Box(
                 modifier = Modifier
@@ -101,7 +120,6 @@ fun ProfilContenu(
                 CircularProgressIndicator()
             }
 
-            // Formulaire : modification, ou création si l'utilisateur n'a pas encore de profil
             etat.enEdition || etat.profil == null -> FormulaireProfil(
                 etat = etat,
                 onAnnuler = onAnnuler,
@@ -133,7 +151,10 @@ private fun LectureProfil(
     modifier: Modifier = Modifier
 ) {
     val profil = etat.profil ?: return
-    var afficherConfirmation by rememberSaveable { mutableStateOf(false) }
+
+    var afficherConfirmation by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     Column(
         modifier = modifier
@@ -143,61 +164,92 @@ private fun LectureProfil(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ImageProfil(chemin = profil.photoChemin, nom = profil.nom, taille = 120.dp)
+        ImageProfil(
+            chemin = profil.photoChemin,
+            nom = profil.nom,
+            taille = 120.dp
+        )
 
         Text(
             text = profil.nom,
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.testTag(TestTags.PROFIL_NOM)
+            style = MaterialTheme.typography.headlineSmall
         )
+
         Text(
             text = profil.role.libelle,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.testTag(TestTags.PROFIL_ROLE)
+            color = MaterialTheme.colorScheme.primary
         )
+
         Text(
             text = etat.courriel,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.testTag(TestTags.PROFIL_COURRIEL)
+            style = MaterialTheme.typography.bodyMedium
         )
 
         val largeur = Modifier
             .widthIn(max = 480.dp)
             .fillMaxWidth()
 
-        Button(onClick = onModifier, modifier = largeur.testTag(TestTags.BOUTON_MODIFIER)) {
+        Button(
+            onClick = onModifier,
+            modifier = largeur
+        ) {
             Text("Modifier le profil")
         }
-        OutlinedButton(onClick = onDeconnexion, modifier = largeur.testTag(TestTags.BOUTON_DECONNEXION)) {
+
+        OutlinedButton(
+            onClick = onDeconnexion,
+            modifier = largeur
+        ) {
             Text("Se déconnecter")
         }
+
         TextButton(
-            onClick = { afficherConfirmation = true },
-            modifier = Modifier.testTag(TestTags.BOUTON_SUPPRIMER)
+            onClick = {
+                afficherConfirmation = true
+            }
         ) {
-            Text("Supprimer mon compte", color = MaterialTheme.colorScheme.error)
+            Text(
+                "Supprimer mon compte",
+                color = MaterialTheme.colorScheme.error
+            )
         }
     }
 
     if (afficherConfirmation) {
         AlertDialog(
-            onDismissRequest = { afficherConfirmation = false },
-            title = { Text("Supprimer le compte ?") },
-            text = { Text("Votre compte et votre profil seront supprimés définitivement.") },
+            onDismissRequest = {
+                afficherConfirmation = false
+            },
+            title = {
+                Text("Supprimer le compte ?")
+            },
+            text = {
+                Text(
+                    "Votre compte et votre profil seront supprimés définitivement."
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
                         afficherConfirmation = false
                         onSupprimerCompte()
-                    },
-                    modifier = Modifier.testTag(TestTags.BOUTON_CONFIRMER_SUPPRESSION)
+                    }
                 ) {
-                    Text("Supprimer", color = MaterialTheme.colorScheme.error)
+                    Text(
+                        "Supprimer",
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { afficherConfirmation = false }) { Text("Annuler") }
+                TextButton(
+                    onClick = {
+                        afficherConfirmation = false
+                    }
+                ) {
+                    Text("Annuler")
+                }
             }
         )
     }
@@ -234,19 +286,24 @@ private fun FormulaireProfil(
             )
         }
 
-        ImageProfil(chemin = etat.photoChemin, nom = etat.nom, taille = 120.dp)
+        ImageProfil(
+            chemin = etat.photoChemin,
+            nom = etat.nom,
+            taille = 120.dp
+        )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             OutlinedButton(
-                onClick = onChoisirPhoto,
-                modifier = Modifier.testTag(TestTags.BOUTON_CHOISIR_PHOTO)
+                onClick = onChoisirPhoto
             ) {
                 Text("Choisir une photo")
             }
+
             if (etat.photoChemin != null) {
                 TextButton(
-                    onClick = onRetirerPhoto,
-                    modifier = Modifier.testTag(TestTags.BOUTON_RETIRER_PHOTO)
+                    onClick = onRetirerPhoto
                 ) {
                     Text("Retirer")
                 }
@@ -256,33 +313,39 @@ private fun FormulaireProfil(
         OutlinedTextField(
             value = etat.nom,
             onValueChange = onNom,
-            label = { Text("Nom") },
+            label = {
+                Text("Nom")
+            },
             singleLine = true,
-            modifier = largeur.testTag(TestTags.CHAMP_NOM)
+            modifier = largeur
         )
 
-        SelecteurRole(roleChoisi = etat.role, onChoix = onRole, modifier = largeur)
+        SelecteurRole(
+            roleChoisi = etat.role,
+            onChoix = onRole,
+            modifier = largeur
+        )
 
         etat.erreur?.let {
             Text(
                 text = it.message(),
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.testTag(TestTags.MESSAGE_ERREUR)
+                color = MaterialTheme.colorScheme.error
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             if (etat.profil != null) {
                 OutlinedButton(
-                    onClick = onAnnuler,
-                    modifier = Modifier.testTag(TestTags.BOUTON_ANNULER)
+                    onClick = onAnnuler
                 ) {
                     Text("Annuler")
                 }
             }
+
             Button(
-                onClick = onEnregistrer,
-                modifier = Modifier.testTag(TestTags.BOUTON_ENREGISTRER)
+                onClick = onEnregistrer
             ) {
                 Text("Enregistrer")
             }

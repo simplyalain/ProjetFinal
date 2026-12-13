@@ -1,12 +1,13 @@
 package com.example.flightsearch
-import com.example.flightsearch.ui.comptes.ConnexionScreen
+
 import android.os.Bundle
-import com.example.flightsearch.ui.comptes.EtatSession
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.flightsearch.ui.comptes.AuthViewModel
 import com.example.flightsearch.ui.navigation.AppNavigation
-import androidx.activity.enableEdgeToEdge
-import com.example.flightsearch.ui.FlightSearchApp
 import com.example.flightsearch.ui.theme.FlightSearchTheme
 
 /*class MainActivity : ComponentActivity() {
@@ -20,16 +21,25 @@ import com.example.flightsearch.ui.theme.FlightSearchTheme
         }
     }
 }*/
+
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
             FlightSearchTheme {
+
+                val authViewModel: AuthViewModel =
+                    viewModel(factory = AuthViewModel.Factory)
+
+                val etatSession by authViewModel.etatSession.collectAsState()
+
                 AppNavigation(
-                    etatSession = EtatSession.Deconnecte
+                    etatSession = etatSession
                 )
             }
         }
     }
 }
+
