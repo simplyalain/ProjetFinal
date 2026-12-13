@@ -50,7 +50,7 @@ fun ConnexionScreen(
         onVersInscription = onVersInscription,
         modifier = modifier
     )
-    TestInscription()
+    //TestInscription()
 }
 
 
