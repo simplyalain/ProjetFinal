@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +19,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
 
     private companion object {
         val TEXTE_RECHERCHE = stringPreferencesKey("texte_recherche")
+        val UTILISATEUR_COURANT = longPreferencesKey("utilisateur_courant_id")
     }
 
     val texteRecherche: Flow<String> = dataStore.data
@@ -26,5 +28,17 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun sauvegarderRecherche(texte: String) {
         dataStore.edit { preferences -> preferences[TEXTE_RECHERCHE] = texte }
+    }
+
+    /** L'id de l'utilisateur connecté (session conservée même après la fermeture de l'application). */
+    val utilisateurCourantId: Flow<Long?> = dataStore.data
+        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map { preferences -> preferences[UTILISATEUR_COURANT] }
+
+    suspend fun sauvegarderUtilisateurCourant(id: Long?) {
+        dataStore.edit { preferences ->
+            if (id == null) preferences.remove(UTILISATEUR_COURANT)
+            else preferences[UTILISATEUR_COURANT] = id
+        }
     }
 }

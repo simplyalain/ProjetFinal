@@ -1,3 +1,4 @@
+
 package com.example.flightsearch.ui
 
 import androidx.compose.foundation.clickable
@@ -35,7 +36,11 @@ import com.example.flightsearch.data.Favorite
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewModel.Factory)) {
+fun FlightSearchApp(
+    onVersProfil: () -> Unit,
+    onDeconnexion: () -> Unit,
+    viewModel: FlightViewModel = viewModel(factory = FlightViewModel.Factory)
+) {
     val recherche by viewModel.recherche.collectAsState()
     val aeroportChoisi by viewModel.aeroportChoisi.collectAsState()
     val suggestions by viewModel.suggestions.collectAsState()
@@ -43,7 +48,22 @@ fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewM
     val favoris by viewModel.favoris.collectAsState()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Flight Search") }) }
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("Flight Search")
+                },
+                actions = {
+                    TextButton(onClick = onVersProfil) {
+                        Text("Mon profil")
+                    }
+
+                    TextButton(onClick = onDeconnexion) {
+                        Text("Déconnexion")
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -54,13 +74,17 @@ fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewM
             OutlinedTextField(
                 value = recherche,
                 onValueChange = viewModel::majRecherche,
-                label = { Text("Aéroport (nom ou code IATA)") },
+                label = {
+                    Text("Aéroport (nom ou code IATA)")
+                },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
+
             Spacer(modifier = Modifier.height(12.dp))
 
             val choisi = aeroportChoisi
+
             when {
                 choisi != null -> ListeVols(
                     depart = choisi,
@@ -68,10 +92,12 @@ fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewM
                     favoris = favoris,
                     onFavori = viewModel::basculerFavori
                 )
+
                 recherche.isNotBlank() -> ListeSuggestions(
                     suggestions = suggestions,
                     onClic = viewModel::choisirAeroport
                 )
+
                 else -> ListeFavoris(
                     favoris = favoris,
                     onFavori = viewModel::basculerFavori
@@ -82,19 +108,30 @@ fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewM
 }
 
 @Composable
-fun ListeSuggestions(suggestions: List<Airport>, onClic: (Airport) -> Unit) {
+fun ListeSuggestions(
+    suggestions: List<Airport>,
+    onClic: (Airport) -> Unit
+) {
     LazyColumn {
         items(suggestions, key = { it.id }) { aeroport ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onClic(aeroport) }
+                    .clickable {
+                        onClic(aeroport)
+                    }
                     .padding(vertical = 12.dp)
             ) {
-                Text(aeroport.iataCode, fontWeight = FontWeight.Bold)
+                Text(
+                    aeroport.iataCode,
+                    fontWeight = FontWeight.Bold
+                )
+
                 Spacer(modifier = Modifier.width(12.dp))
+
                 Text(aeroport.name)
             }
+
             HorizontalDivider()
         }
     }
@@ -107,39 +144,71 @@ fun ListeVols(
     favoris: List<Favorite>,
     onFavori: (String, String, Boolean) -> Unit
 ) {
-    Text("Vols depuis ${depart.iataCode}", style = MaterialTheme.typography.titleMedium)
+    Text(
+        "Vols depuis ${depart.iataCode}",
+        style = MaterialTheme.typography.titleMedium
+    )
+
     Spacer(modifier = Modifier.height(8.dp))
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         items(destinations, key = { it.id }) { destination ->
+
             val estFavori = favoris.any {
-                it.departureCode == depart.iataCode && it.destinationCode == destination.iataCode
+                it.departureCode == depart.iataCode &&
+                        it.destinationCode == destination.iataCode
             }
+
             CarteRoute(
                 codeDepart = depart.iataCode,
                 nomDepart = depart.name,
                 codeArrivee = destination.iataCode,
                 nomArrivee = destination.name,
                 estFavori = estFavori,
-                onFavori = { onFavori(depart.iataCode, destination.iataCode, estFavori) }
+                onFavori = {
+                    onFavori(
+                        depart.iataCode,
+                        destination.iataCode,
+                        estFavori
+                    )
+                }
             )
         }
     }
 }
 
 @Composable
-fun ListeFavoris(favoris: List<Favorite>, onFavori: (String, String, Boolean) -> Unit) {
-    Text("Routes favorites", style = MaterialTheme.typography.titleMedium)
+fun ListeFavoris(
+    favoris: List<Favorite>,
+    onFavori: (String, String, Boolean) -> Unit
+) {
+    Text(
+        "Routes favorites",
+        style = MaterialTheme.typography.titleMedium
+    )
+
     Spacer(modifier = Modifier.height(8.dp))
+
     if (favoris.isEmpty()) {
         Text("Aucun favori pour l'instant.")
     } else {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             items(favoris, key = { it.id }) { favori ->
                 CarteRoute(
                     codeDepart = favori.departureCode,
                     codeArrivee = favori.destinationCode,
                     estFavori = true,
-                    onFavori = { onFavori(favori.departureCode, favori.destinationCode, true) }
+                    onFavori = {
+                        onFavori(
+                            favori.departureCode,
+                            favori.destinationCode,
+                            true
+                        )
+                    }
                 )
             }
         }
@@ -155,20 +224,44 @@ fun CarteRoute(
     nomDepart: String = "",
     nomArrivee: String = ""
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("DÉPART", style = MaterialTheme.typography.labelSmall)
-                Text("$codeDepart  $nomDepart", fontWeight = FontWeight.Bold)
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    "DÉPART",
+                    style = MaterialTheme.typography.labelSmall
+                )
+
+                Text(
+                    "$codeDepart  $nomDepart",
+                    fontWeight = FontWeight.Bold
+                )
+
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("ARRIVÉE", style = MaterialTheme.typography.labelSmall)
-                Text("$codeArrivee  $nomArrivee", fontWeight = FontWeight.Bold)
+
+                Text(
+                    "ARRIVÉE",
+                    style = MaterialTheme.typography.labelSmall
+                )
+
+                Text(
+                    "$codeArrivee  $nomArrivee",
+                    fontWeight = FontWeight.Bold
+                )
             }
+
             TextButton(onClick = onFavori) {
-                Text(if (estFavori) "★" else "☆", fontSize = 28.sp)
+                Text(
+                    if (estFavori) "★" else "☆",
+                    fontSize = 28.sp
+                )
             }
         }
     }
