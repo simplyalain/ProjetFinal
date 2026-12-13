@@ -9,9 +9,24 @@ import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
+import com.example.flightsearch.data.AuthRepository
+
 class AppContainer(private val context: Context) {
     val flightRepository: FlightRepository by lazy {
         FlightRepository(FlightDatabase.getDatabase(context).flightDao())
+    }
+    val authRepository: AuthRepository by lazy {
+        LocalAuthRepository(
+            compteDao = FlightDatabase.getDatabase(context).compteDao(),
+            preferences = userPreferencesRepository
+        )
+    }
+    val profilRepository: ProfilRepository by lazy {
+        LocalProfilRepository(
+            compteDao = FlightDatabase.getDatabase(context).compteDao(),
+            authRepository = authRepository,
+            stockagePhoto = StockagePhotoLocal(context)
+        )
     }
 
     val userPreferencesRepository: UserPreferencesRepository by lazy {
