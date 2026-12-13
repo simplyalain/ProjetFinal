@@ -1,3 +1,4 @@
+
 package com.example.flightsearch.data
 
 import androidx.room.Dao
@@ -22,6 +23,9 @@ abstract class CompteDao {
     @Query("SELECT * FROM utilisateur WHERE id = :id")
     abstract fun getUtilisateur(id: Long): Flow<Utilisateur?>
 
+    @Query("SELECT * FROM utilisateur WHERE id = :id LIMIT 1")
+    abstract suspend fun getUtilisateurUneFois(id: Long): Utilisateur?
+
     @Query("SELECT * FROM profil WHERE utilisateur_id = :utilisateurId LIMIT 1")
     abstract fun getProfil(utilisateurId: Long): Flow<Profil?>
 
@@ -29,17 +33,32 @@ abstract class CompteDao {
     abstract suspend fun getProfilUneFois(utilisateurId: Long): Profil?
 
     @Update
+    abstract suspend fun modifierUtilisateur(utilisateur: Utilisateur)
+
+    @Update
     abstract suspend fun modifierProfil(profil: Profil)
 
-    /** Supprime aussi le profil lié (ON DELETE CASCADE). */
+    /** Supprime aussi le profil lié si la relation utilise ON DELETE CASCADE. */
     @Query("DELETE FROM utilisateur WHERE id = :id")
     abstract suspend fun supprimerUtilisateur(id: Long)
 
-    /** Crée le compte et son profil en une seule transaction : tout réussit ou rien n'est enregistré. */
+    /** Crée le compte et son profil dans une seule transaction. */
     @Transaction
-    open suspend fun creerCompte(utilisateur: Utilisateur, nom: String, role: Role): Long {
+    open suspend fun creerCompte(
+        utilisateur: Utilisateur,
+        nom: String,
+        role: Role
+    ): Long {
         val id = insererUtilisateur(utilisateur)
-        insererProfil(Profil(utilisateurId = id, nom = nom, role = role))
+
+        insererProfil(
+            Profil(
+                utilisateurId = id,
+                nom = nom,
+                role = role
+            )
+        )
+
         return id
     }
 }

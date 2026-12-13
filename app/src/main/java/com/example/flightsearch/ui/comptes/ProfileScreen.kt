@@ -34,11 +34,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.flightsearch.data.Role
 
-/** Écran du profil : consulter, créer, modifier et supprimer le compte. */
+/**
+ * Écran du profil : consulter, créer, modifier et supprimer le compte.
+ */
 @Composable
 fun ProfilScreen(
     onRetourAccueil: () -> Unit,
@@ -47,7 +50,6 @@ fun ProfilScreen(
 ) {
     val etat by viewModel.uiState.collectAsState()
 
-    // Sélecteur de photo du système
     val lanceurPhoto = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -73,6 +75,9 @@ fun ProfilScreen(
         onRetirerPhoto = viewModel::retirerPhoto,
         onDeconnexion = viewModel::deconnecter,
         onSupprimerCompte = viewModel::supprimerCompte,
+        onAncienMotDePasse = viewModel::majAncienMotDePasse,
+        onNouveauMotDePasse = viewModel::majNouveauMotDePasse,
+        onConfirmationMotDePasse = viewModel::majConfirmationMotDePasse,
         onRetourAccueil = onRetourAccueil,
         modifier = modifier
     )
@@ -91,6 +96,9 @@ fun ProfilContenu(
     onRetirerPhoto: () -> Unit,
     onDeconnexion: () -> Unit,
     onSupprimerCompte: () -> Unit,
+    onAncienMotDePasse: (String) -> Unit,
+    onNouveauMotDePasse: (String) -> Unit,
+    onConfirmationMotDePasse: (String) -> Unit,
     onRetourAccueil: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -128,6 +136,9 @@ fun ProfilContenu(
                 onRole = onRole,
                 onChoisirPhoto = onChoisirPhoto,
                 onRetirerPhoto = onRetirerPhoto,
+                onAncienMotDePasse = onAncienMotDePasse,
+                onNouveauMotDePasse = onNouveauMotDePasse,
+                onConfirmationMotDePasse = onConfirmationMotDePasse,
                 modifier = Modifier.padding(innerPadding)
             )
 
@@ -156,14 +167,20 @@ private fun LectureProfil(
         mutableStateOf(false)
     }
 
+    val largeur = Modifier
+        .widthIn(max = 480.dp)
+        .fillMaxWidth()
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
         ImageProfil(
             chemin = profil.photoChemin,
             nom = profil.nom,
@@ -185,10 +202,6 @@ private fun LectureProfil(
             text = etat.courriel,
             style = MaterialTheme.typography.bodyMedium
         )
-
-        val largeur = Modifier
-            .widthIn(max = 480.dp)
-            .fillMaxWidth()
 
         Button(
             onClick = onModifier,
@@ -264,6 +277,9 @@ private fun FormulaireProfil(
     onRole: (Role) -> Unit,
     onChoisirPhoto: () -> Unit,
     onRetirerPhoto: () -> Unit,
+    onAncienMotDePasse: (String) -> Unit,
+    onNouveauMotDePasse: (String) -> Unit,
+    onConfirmationMotDePasse: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val largeur = Modifier
@@ -279,12 +295,24 @@ private fun FormulaireProfil(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
+        Text(
+            text = if (etat.profil == null) {
+                "Créer mon profil"
+            } else {
+                "Modifier mon profil"
+            },
+            style = MaterialTheme.typography.headlineSmall
+        )
+
         if (etat.profil == null) {
             Text(
                 "Créez votre profil pour continuer.",
                 style = MaterialTheme.typography.bodyLarge
             )
         }
+
+        // ---------- Informations personnelles ----------
 
         ImageProfil(
             chemin = etat.photoChemin,
@@ -296,14 +324,16 @@ private fun FormulaireProfil(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedButton(
-                onClick = onChoisirPhoto
+                onClick = onChoisirPhoto,
+                enabled = !etat.changementMotDePasseEnCours
             ) {
                 Text("Choisir une photo")
             }
 
             if (etat.photoChemin != null) {
                 TextButton(
-                    onClick = onRetirerPhoto
+                    onClick = onRetirerPhoto,
+                    enabled = !etat.changementMotDePasseEnCours
                 ) {
                     Text("Retirer")
                 }
@@ -317,6 +347,7 @@ private fun FormulaireProfil(
                 Text("Nom")
             },
             singleLine = true,
+            enabled = !etat.changementMotDePasseEnCours,
             modifier = largeur
         )
 
@@ -329,25 +360,92 @@ private fun FormulaireProfil(
         etat.erreur?.let {
             Text(
                 text = it.message(),
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
+                modifier = largeur
             )
         }
+
+        // ---------- Sécurité du compte ----------
+
+        Text(
+            text = "Sécurité du compte",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = largeur
+        )
+
+        Text(
+            text = "Laissez les trois champs vides si vous ne souhaitez pas changer votre mot de passe.",
+            style = MaterialTheme.typography.bodySmall,
+            modifier = largeur
+        )
+
+        OutlinedTextField(
+            value = etat.ancienMotDePasse,
+            onValueChange = onAncienMotDePasse,
+            label = {
+                Text("Ancien mot de passe")
+            },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            enabled = !etat.changementMotDePasseEnCours,
+            modifier = largeur
+        )
+
+        OutlinedTextField(
+            value = etat.nouveauMotDePasse,
+            onValueChange = onNouveauMotDePasse,
+            label = {
+                Text("Nouveau mot de passe")
+            },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            enabled = !etat.changementMotDePasseEnCours,
+            modifier = largeur
+        )
+
+        OutlinedTextField(
+            value = etat.confirmationMotDePasse,
+            onValueChange = onConfirmationMotDePasse,
+            label = {
+                Text("Confirmer le nouveau mot de passe")
+            },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            enabled = !etat.changementMotDePasseEnCours,
+            modifier = largeur
+        )
+
+        etat.erreurMotDePasse?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error,
+                modifier = largeur
+            )
+        }
+
+        // ---------- Boutons ----------
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (etat.profil != null) {
                 OutlinedButton(
-                    onClick = onAnnuler
+                    onClick = onAnnuler,
+                    enabled = !etat.changementMotDePasseEnCours
                 ) {
                     Text("Annuler")
                 }
             }
 
             Button(
-                onClick = onEnregistrer
+                onClick = onEnregistrer,
+                enabled = !etat.changementMotDePasseEnCours
             ) {
-                Text("Enregistrer")
+                if (etat.changementMotDePasseEnCours) {
+                    CircularProgressIndicator()
+                } else {
+                    Text("Enregistrer")
+                }
             }
         }
     }

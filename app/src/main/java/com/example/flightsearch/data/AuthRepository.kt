@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -17,12 +18,14 @@ sealed interface ResultatAuth {
     data class Echec(val erreur: ErreurAuth) : ResultatAuth
 }
 
+sealed interface ResultatChangementMotDePasse {
+    data object Succes : ResultatChangementMotDePasse
+    data object AncienMotDePasseIncorrect : ResultatChangementMotDePasse
+    data object CompteIntrouvable : ResultatChangementMotDePasse
+}
+
 interface AuthRepository {
 
-    /**
-     * L'id de l'utilisateur connecté, ou null s'il n'y en a pas
-     * (ou si son compte n'existe plus).
-     */
     val utilisateurCourantId: Flow<Long?>
 
     suspend fun inscrire(
@@ -38,6 +41,11 @@ interface AuthRepository {
     ): ResultatAuth
 
     suspend fun deconnecter()
+
+    suspend fun changerMotDePasse(
+        ancienMotDePasse: String,
+        nouveauMotDePasse: String
+    ): ResultatChangementMotDePasse
 }
 
 class LocalAuthRepository(
@@ -87,7 +95,6 @@ class LocalAuthRepository(
             return ResultatAuth.Echec(ErreurAuth.COURRIEL_DEJA_UTILISE)
         }
 
-        // Le compte est créé, mais l'utilisateur n'est pas connecté.
         return ResultatAuth.Succes(id)
     }
 
@@ -116,7 +123,6 @@ class LocalAuthRepository(
             )
         }
 
-        // La session est créée uniquement après une connexion réussie.
         preferences.sauvegarderUtilisateurCourant(utilisateur.id)
 
         return ResultatAuth.Succes(utilisateur.id)
@@ -124,6 +130,45 @@ class LocalAuthRepository(
 
     override suspend fun deconnecter() {
         preferences.sauvegarderUtilisateurCourant(null)
+    }
+
+    override suspend fun changerMotDePasse(
+        ancienMotDePasse: String,
+        nouveauMotDePasse: String
+    ): ResultatChangementMotDePasse {
+
+        val id = utilisateurCourantId.first()
+            ?: return ResultatChangementMotDePasse.CompteIntrouvable
+
+        val utilisateur = compteDao.getUtilisateurUneFois(id)
+            ?: return ResultatChangementMotDePasse.CompteIntrouvable
+
+        val ancienValide = withContext(Dispatchers.Default) {
+            MotDePasse.verifier(
+                ancienMotDePasse,
+                utilisateur.sel,
+                utilisateur.motDePasseHash
+            )
+        }
+
+        if (!ancienValide) {
+            return ResultatChangementMotDePasse.AncienMotDePasseIncorrect
+        }
+
+        val nouveauSel = MotDePasse.genererSel()
+
+        val nouveauHash = withContext(Dispatchers.Default) {
+            MotDePasse.hacher(nouveauMotDePasse, nouveauSel)
+        }
+
+        compteDao.modifierUtilisateur(
+            utilisateur.copy(
+                motDePasseHash = nouveauHash,
+                sel = nouveauSel
+            )
+        )
+
+        return ResultatChangementMotDePasse.Succes
     }
 
     private fun normaliser(courriel: String) =
