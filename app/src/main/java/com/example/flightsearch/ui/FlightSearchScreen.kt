@@ -1,3 +1,4 @@
+
 package com.example.flightsearch.ui
 
 import androidx.compose.foundation.clickable
@@ -13,17 +14,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,14 +33,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.flightsearch.data.Airport
 import com.example.flightsearch.data.Favorite
-import com.example.flightsearch.ui.theme.BlancCasse
-import com.example.flightsearch.ui.theme.BleuPale
-import com.example.flightsearch.ui.theme.BleuMarine
-import com.example.flightsearch.ui.theme.VertFavori
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewModel.Factory)) {
+fun FlightSearchApp(
+    onVersProfil: () -> Unit,
+    onDeconnexion: () -> Unit,
+    viewModel: FlightViewModel = viewModel(factory = FlightViewModel.Factory)
+) {
     val recherche by viewModel.recherche.collectAsState()
     val aeroportChoisi by viewModel.aeroportChoisi.collectAsState()
     val suggestions by viewModel.suggestions.collectAsState()
@@ -50,18 +48,20 @@ fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewM
     val favoris by viewModel.favoris.collectAsState()
 
     Scaffold(
-        containerColor = BlancCasse,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        "Flight Search",
-                        color = BleuMarine
-                    )
+                    Text("Flight Search")
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = BlancCasse
-                )
+                actions = {
+                    TextButton(onClick = onVersProfil) {
+                        Text("Mon profil")
+                    }
+
+                    TextButton(onClick = onDeconnexion) {
+                        Text("Déconnexion")
+                    }
+                }
             )
         }
     ) { innerPadding ->
@@ -78,21 +78,13 @@ fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewM
                     Text("Aéroport (nom ou code IATA)")
                 },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = BleuMarine,
-                    unfocusedBorderColor = BleuMarine,
-                    focusedLabelColor = BleuMarine,
-                    unfocusedLabelColor = BleuMarine,
-                    cursorColor = BleuMarine,
-                    focusedTextColor = BleuMarine,
-                    unfocusedTextColor = BleuMarine
-                )
+                modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             val choisi = aeroportChoisi
+
             when {
                 choisi != null -> ListeVols(
                     depart = choisi,
@@ -116,30 +108,31 @@ fun FlightSearchApp(viewModel: FlightViewModel = viewModel(factory = FlightViewM
 }
 
 @Composable
-fun ListeSuggestions(suggestions: List<Airport>, onClic: (Airport) -> Unit) {
+fun ListeSuggestions(
+    suggestions: List<Airport>,
+    onClic: (Airport) -> Unit
+) {
     LazyColumn {
         items(suggestions, key = { it.id }) { aeroport ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onClic(aeroport) }
+                    .clickable {
+                        onClic(aeroport)
+                    }
                     .padding(vertical = 12.dp)
             ) {
                 Text(
                     aeroport.iataCode,
-                    fontWeight = FontWeight.Bold,
-                    color = BleuMarine
+                    fontWeight = FontWeight.Bold
                 )
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Text(
-                    aeroport.name,
-                    color = BleuMarine
-                )
+                Text(aeroport.name)
             }
 
-            HorizontalDivider(color = BleuPale)
+            HorizontalDivider()
         }
     }
 }
@@ -153,14 +146,16 @@ fun ListeVols(
 ) {
     Text(
         "Vols depuis ${depart.iataCode}",
-        style = MaterialTheme.typography.titleMedium,
-        color = BleuMarine
+        style = MaterialTheme.typography.titleMedium
     )
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         items(destinations, key = { it.id }) { destination ->
+
             val estFavori = favoris.any {
                 it.departureCode == depart.iataCode &&
                         it.destinationCode == destination.iataCode
@@ -173,7 +168,11 @@ fun ListeVols(
                 nomArrivee = destination.name,
                 estFavori = estFavori,
                 onFavori = {
-                    onFavori(depart.iataCode, destination.iataCode, estFavori)
+                    onFavori(
+                        depart.iataCode,
+                        destination.iataCode,
+                        estFavori
+                    )
                 }
             )
         }
@@ -181,29 +180,34 @@ fun ListeVols(
 }
 
 @Composable
-fun ListeFavoris(favoris: List<Favorite>, onFavori: (String, String, Boolean) -> Unit) {
+fun ListeFavoris(
+    favoris: List<Favorite>,
+    onFavori: (String, String, Boolean) -> Unit
+) {
     Text(
         "Routes favorites",
-        style = MaterialTheme.typography.titleMedium,
-        color = BleuMarine
+        style = MaterialTheme.typography.titleMedium
     )
 
     Spacer(modifier = Modifier.height(8.dp))
 
     if (favoris.isEmpty()) {
-        Text(
-            "Aucun favori pour l'instant.",
-            color = BleuMarine
-        )
+        Text("Aucun favori pour l'instant.")
     } else {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             items(favoris, key = { it.id }) { favori ->
                 CarteRoute(
                     codeDepart = favori.departureCode,
                     codeArrivee = favori.destinationCode,
                     estFavori = true,
                     onFavori = {
-                        onFavori(favori.departureCode, favori.destinationCode, true)
+                        onFavori(
+                            favori.departureCode,
+                            favori.destinationCode,
+                            true
+                        )
                     }
                 )
             }
@@ -221,56 +225,42 @@ fun CarteRoute(
     nomArrivee: String = ""
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = BleuPale
-        )
+        modifier = Modifier.fillMaxWidth()
     ) {
-        // Row permet de placer les informations et le favori côte à côte
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
+            modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
-            // Informations sur le vol
             Column(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
                     "DÉPART",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = BleuMarine
+                    style = MaterialTheme.typography.labelSmall
                 )
 
                 Text(
                     "$codeDepart  $nomDepart",
-                    fontWeight = FontWeight.Bold,
-                    color = BleuMarine
+                    fontWeight = FontWeight.Bold
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
                     "ARRIVÉE",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = BleuMarine
+                    style = MaterialTheme.typography.labelSmall
                 )
 
                 Text(
                     "$codeArrivee  $nomArrivee",
-                    fontWeight = FontWeight.Bold,
-                    color = BleuMarine
+                    fontWeight = FontWeight.Bold
                 )
             }
 
-            // Bouton pour ajouter ou retirer un favori
             TextButton(onClick = onFavori) {
                 Text(
                     if (estFavori) "★" else "☆",
-                    fontSize = 28.sp,
-                    color = VertFavori
+                    fontSize = 28.sp
                 )
             }
         }

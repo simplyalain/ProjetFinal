@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    //implementation("androidx.navigation:navigation-compose:2.9.6")
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -59,7 +60,8 @@ dependencies {
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    //implementation naviguation
+    testImplementation(libs.kotlinx.coroutines.test)
+    //implementation navigation
     implementation(libs.androidx.navigation.compose)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

@@ -3,11 +3,14 @@ package com.example.flightsearch
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import com.example.flightsearch.ui.FlightSearchApp
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.flightsearch.ui.comptes.AuthViewModel
+import com.example.flightsearch.ui.navigation.AppNavigation
 import com.example.flightsearch.ui.theme.FlightSearchTheme
 
-class MainActivity : ComponentActivity() {
+/*class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -17,4 +20,26 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}*/
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            FlightSearchTheme {
+
+                val authViewModel: AuthViewModel =
+                    viewModel(factory = AuthViewModel.Factory)
+
+                val etatSession by authViewModel.etatSession.collectAsState()
+
+                AppNavigation(
+                    etatSession = etatSession
+                )
+            }
+        }
+    }
 }
+

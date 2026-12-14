@@ -2,21 +2,18 @@ package com.example.flightsearch.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// COULEURS PRINCIPALES - FLIGHT SEARCH
+// Palette « Nuit »
+val BleuMarine = Color(0xFF0B1E3F)
+val BleuMarineClair = Color(0xFF1C3A6B)
+val Cyan = Color(0xFF00B8D4)
+val CyanClair = Color(0xFF6FE6F5)
+val GrisArdoise = Color(0xFF546E7A)
+val GrisClair = Color(0xFFB0BEC5)
 
-// Couleurs du mode clair
-val BlancCasse = Color(0xFFF7F9FC)
-val BleuPale = Color(0xFFE3F2FD)
-val BleuMarine = Color(0xFF12304A)
-val VertFavori = Color(0xFF2E8B57)
-
-// Couleurs supplémentaires
-val GrisFonce = Color(0xFF263238)
-
-// COULEURS DU MODE SOMBRE
-
-
-val BleuMarineFonce = Color(0xFF101C28)
-val BleuClairPale = Color(0xFF9CCBEA)
-val TurquoisePale = Color(0xFF80CBC4)
-val GrisClair = Color(0xFFE5EAF0)
+// Fonds
+val FondNuit = Color(0xFF0A1424)
+val SurfaceNuit = Color(0xFF13233A)
+val CarteNuit = Color(0xFF1A2E4A)
+val TexteNuit = Color(0xFFE3EAF2)
+val FondJour = Color(0xFFF4F7FB)
+val CarteJour = Color(0xFFDDE6F0)

@@ -1,5 +1,6 @@
 package com.example.flightsearch.ui.avions
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.flightsearch.api.Avion
+import com.example.flightsearch.ui.theme.FlightSearchTheme
 
 // ===================== ÉCRAN LISTE =====================
 
@@ -148,19 +151,28 @@ private val avionExemple = Avion(
 )
 
 @Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Nuit")
 @Composable
 private fun AvionsScreenPreview() {
-    AvionsScreen(
-        uiState = AvionsUiState.Succes(
-            listOf(avionExemple, avionExemple.copy(icao24 = "a1b2c3", indicatif = "WJA123"))
-        ),
-        onReessayer = {},
-        onAvionClic = {}
-    )
+    FlightSearchTheme {
+        Surface {
+            AvionsScreen(
+                uiState = AvionsUiState.Succes(
+                    listOf(avionExemple, avionExemple.copy(icao24 = "a1b2c3", indicatif = "WJA123"))
+                ),
+                onReessayer = {},
+                onAvionClic = {}
+            )
+        }
+    }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Nuit")
 @Composable
 private fun AvionDetailScreenPreview() {
-    AvionDetailScreen(avion = avionExemple)
+    FlightSearchTheme {
+        Surface {
+            AvionDetailScreen(avion = avionExemple)
+        }
+    }
 }
