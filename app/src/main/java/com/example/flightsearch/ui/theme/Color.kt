@@ -36,58 +36,59 @@ val BaseSombre = Palette(
     fond = Color(0xFF101C28), carte = Color(0xFF1B2B3B), texte = Color(0xFFE5EAF0)
 )
 
-// ===== PASSAGER : ciel et corail (le voyage) =====
+// ===== PASSAGER : BLEU =====
 val PassagerClair = Palette(
-    primaire = Color(0xFF0277BD), surPrimaire = Color.White,
-    secondaire = Color(0xFFB3E5FC), surSecondaire = Color(0xFF01416B),
-    tertiaire = Color(0xFFE8603C),
-    fond = Color(0xFFF5FBFF), carte = Color(0xFFE1F3FD), texte = Color(0xFF0D2A3F)
+    primaire = Color(0xFF1565C0), surPrimaire = Color.White,
+    secondaire = Color(0xFF90CAF9), surSecondaire = Color(0xFF0D2A4F),
+    tertiaire = Color(0xFFFF6F00),
+    fond = Color(0xFFBBDEFB), carte = Color(0xFFE3F2FD), texte = Color(0xFF0D2A4F)
 )
 val PassagerSombre = Palette(
-    primaire = Color(0xFF81D4FA), surPrimaire = Color(0xFF01416B),
-    secondaire = Color(0xFF4A6F88), surSecondaire = Color(0xFFE1F3FD),
-    tertiaire = Color(0xFFFFAB91),
-    fond = Color(0xFF0B1A24), carte = Color(0xFF15293A), texte = Color(0xFFE1F3FD)
+    primaire = Color(0xFF90CAF9), surPrimaire = Color(0xFF0D2A4F),
+    secondaire = Color(0xFF1E4E79), surSecondaire = Color(0xFFE3F2FD),
+    tertiaire = Color(0xFFFFB74D),
+    fond = Color(0xFF0A1929), carte = Color(0xFF13304D), texte = Color(0xFFE3F2FD)
 )
 
-// ===== PILOTE : bleu nuit et or (les galons) =====
+// ===== PILOTE : VERT =====
 val PiloteClair = Palette(
-    primaire = Color(0xFF1A237E), surPrimaire = Color.White,
-    secondaire = Color(0xFFFFE082), surSecondaire = Color(0xFF3E2C00),
-    tertiaire = Color(0xFFB8860B),
-    fond = Color(0xFFF7F7FB), carte = Color(0xFFE8EAF6), texte = Color(0xFF1A1C3A)
+    primaire = Color(0xFF2E7D32), surPrimaire = Color.White,
+    secondaire = Color(0xFFA5D6A7), surSecondaire = Color(0xFF1B3D1E),
+    tertiaire = Color(0xFFF9A825),
+    fond = Color(0xFFC8E6C9), carte = Color(0xFFE8F5E9), texte = Color(0xFF1B3D1E)
 )
 val PiloteSombre = Palette(
-    primaire = Color(0xFFFFD54F), surPrimaire = Color(0xFF2A2000),
-    secondaire = Color(0xFF9FA8DA), surSecondaire = Color(0xFF0D1240),
-    tertiaire = Color(0xFFFFE082),
-    fond = Color(0xFF0D1033), carte = Color(0xFF1A1F4D), texte = Color(0xFFECEDF7)
+    primaire = Color(0xFF81C784), surPrimaire = Color(0xFF0F2A12),
+    secondaire = Color(0xFF2E5A31), surSecondaire = Color(0xFFE8F5E9),
+    tertiaire = Color(0xFFFFD54F),
+    fond = Color(0xFF0D1F10), carte = Color(0xFF18331B), texte = Color(0xFFE8F5E9)
 )
 
-// ===== AGENT DE BORD : bordeaux et gris perle (l'uniforme) =====
+// ===== AGENT DE BORD : JAUNE =====
+// Texte foncé sur le jaune : du blanc sur du jaune serait illisible
 val AgentClair = Palette(
-    primaire = Color(0xFF8E1B3A), surPrimaire = Color.White,
-    secondaire = Color(0xFFF3D9DF), surSecondaire = Color(0xFF4A0E1E),
-    tertiaire = Color(0xFFB5657A),
-    fond = Color(0xFFFBF7F8), carte = Color(0xFFF3E5E9), texte = Color(0xFF3B0F1C)
+    primaire = Color(0xFFF9A825), surPrimaire = Color(0xFF3E2C00),
+    secondaire = Color(0xFFFFE082), surSecondaire = Color(0xFF3E2C00),
+    tertiaire = Color(0xFFC62828),
+    fond = Color(0xFFFFF59D), carte = Color(0xFFFFFDE7), texte = Color(0xFF3E2C00)
 )
 val AgentSombre = Palette(
-    primaire = Color(0xFFF48FB1), surPrimaire = Color(0xFF4A0E1E),
-    secondaire = Color(0xFF7D4A57), surSecondaire = Color(0xFFF8E1E7),
-    tertiaire = Color(0xFFE6B8C2),
-    fond = Color(0xFF1C0D12), carte = Color(0xFF2D1820), texte = Color(0xFFF5E6EA)
+    primaire = Color(0xFFFFD54F), surPrimaire = Color(0xFF3E2C00),
+    secondaire = Color(0xFF5C4A00), surSecondaire = Color(0xFFFFF8E1),
+    tertiaire = Color(0xFFFF8A65),
+    fond = Color(0xFF1F1A00), carte = Color(0xFF33290A), texte = Color(0xFFFFF8E1)
 )
 
-// ===== ADMINISTRATEUR : graphite et orange (le tableau de bord) =====
+// ===== ADMINISTRATEUR : ROUGE-ORANGÉ =====
 val AdminClair = Palette(
-    primaire = Color(0xFF37474F), surPrimaire = Color.White,
-    secondaire = Color(0xFFCFD8DC), surSecondaire = Color(0xFF263238),
-    tertiaire = Color(0xFFE65100),
-    fond = Color(0xFFF6F7F8), carte = Color(0xFFE6EAEC), texte = Color(0xFF263238)
+    primaire = Color(0xFFD84315), surPrimaire = Color.White,
+    secondaire = Color(0xFFFFAB91), surSecondaire = Color(0xFF4E1A0A),
+    tertiaire = Color(0xFF37474F),
+    fond = Color(0xFFFFCCBC), carte = Color(0xFFFBE9E7), texte = Color(0xFF4E1A0A)
 )
 val AdminSombre = Palette(
-    primaire = Color(0xFFFFB74D), surPrimaire = Color(0xFF3A2200),
-    secondaire = Color(0xFF90A4AE), surSecondaire = Color(0xFF1C2326),
+    primaire = Color(0xFFFF8A65), surPrimaire = Color(0xFF4E1A0A),
+    secondaire = Color(0xFF6D2E1A), surSecondaire = Color(0xFFFBE9E7),
     tertiaire = Color(0xFFFFCC80),
-    fond = Color(0xFF121619), carte = Color(0xFF1F262A), texte = Color(0xFFECEFF1)
+    fond = Color(0xFF1F0F0A), carte = Color(0xFF3A1D13), texte = Color(0xFFFBE9E7)
 )
