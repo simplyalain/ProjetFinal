@@ -39,6 +39,7 @@ import com.example.flightsearch.data.message
 fun ConnexionScreen(
     onVersInscription: () -> Unit,
     modifier: Modifier = Modifier,
+    messageConfirmation: String? = null,
     viewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
 ) {
     val etat by viewModel.uiState.collectAsState()
@@ -48,6 +49,7 @@ fun ConnexionScreen(
         onMotDePasse = viewModel::majMotDePasse,
         onConnexion = viewModel::seConnecter,
         onVersInscription = onVersInscription,
+        messageConfirmation = messageConfirmation,
         modifier = modifier
     )
     //TestInscription()
@@ -62,7 +64,8 @@ fun ConnexionContenu(
     onMotDePasse: (String) -> Unit,
     onConnexion: () -> Unit,
     onVersInscription: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    messageConfirmation: String? = null
 ) {
     Scaffold(
         modifier = modifier,
@@ -103,6 +106,15 @@ fun ConnexionContenu(
                     .fillMaxWidth()
                     //.testTag(TestTags.CHAMP_MOT_DE_PASSE)
             )
+
+            // Message de confirmation (ex. : après une inscription réussie)
+            messageConfirmation?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
 
             etat.erreur?.let {
                 Text(

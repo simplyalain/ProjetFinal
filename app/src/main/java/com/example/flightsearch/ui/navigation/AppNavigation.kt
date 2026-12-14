@@ -2,6 +2,7 @@
 package com.example.flightsearch.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -19,6 +20,9 @@ import com.example.flightsearch.ui.comptes.ProfilScreen
 import com.example.flightsearch.ui.comptes.RoutesComptes
 import com.example.flightsearch.ui.FlightSearchApp
 
+/** Clé utilisée pour dire à l'écran de connexion qu'un compte vient d'être créé. */
+private const val CLE_COMPTE_CREE = "compte_cree"
+
 @Composable
 
 fun AppNavigation(
@@ -33,17 +37,31 @@ fun AppNavigation(
         navController = navController,
         startDestination = RoutesComptes.CONNEXION
     ) {
-        composable(RoutesComptes.CONNEXION) {
+        composable(RoutesComptes.CONNEXION) { entree ->
+            // Devient vrai quand on revient ici après une inscription réussie
+            val compteCree by entree.savedStateHandle
+                .getStateFlow(CLE_COMPTE_CREE, false)
+                .collectAsState()
+
             ConnexionScreen(
                 onVersInscription = {
                     navController.navigate(RoutesComptes.INSCRIPTION)
-                }
+                },
+                messageConfirmation =
+                    if (compteCree) "Compte créé ! Vous pouvez maintenant vous connecter." else null
             )
         }
 
         composable(RoutesComptes.INSCRIPTION) {
             InscriptionScreen(
                 onVersConnexion = {
+                    navController.popBackStack()
+                },
+                onInscriptionReussie = {
+                    // On prévient l'écran de connexion (l'écran précédent), puis on y retourne
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(CLE_COMPTE_CREE, true)
                     navController.popBackStack()
                 }
             )

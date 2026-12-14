@@ -33,7 +33,8 @@ data class AuthUiState(
     val role: Role = Role.PASSAGER,
     val erreur: ErreurAuth? = null,
     val enCours: Boolean = false,
-    val connecte: Boolean = false
+    val connecte: Boolean = false,
+    val inscriptionReussie: Boolean = false   // vrai quand l'inscription vient de réussir
 )
 
 class AuthViewModel(
@@ -171,6 +172,7 @@ class AuthViewModel(
                     is ResultatAuth.Succes -> it.copy(
                         enCours = false,
                         connecte = !inscription,
+                        inscriptionReussie = inscription,
                         motDePasse = "",
                         confirmation = ""
                     )

@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,14 +34,24 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.flightsearch.data.Role
 
-/** Écran d'inscription : crée le compte ET le profil (nom, rôle), puis la navigation passe à la recherche. */
+/**
+ * Écran d'inscription : crée le compte ET le profil (nom, rôle).
+ * Quand l'inscription réussit, on appelle onInscriptionReussie (retour à la connexion avec un message).
+ */
 @Composable
 fun InscriptionScreen(
     onVersConnexion: () -> Unit,
     modifier: Modifier = Modifier,
+    onInscriptionReussie: () -> Unit = onVersConnexion,
     viewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
 ) {
     val etat by viewModel.uiState.collectAsState()
+
+    // Quand l'inscription réussit, on quitte cette page (une seule fois, pas à chaque redessin)
+    LaunchedEffect(etat.inscriptionReussie) {
+        if (etat.inscriptionReussie) onInscriptionReussie()
+    }
+
     InscriptionContenu(
         etat = etat,
         onNom = viewModel::majNom,
