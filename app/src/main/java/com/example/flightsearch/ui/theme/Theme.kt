@@ -1,69 +1,71 @@
 package com.example.flightsearch.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
+import com.example.flightsearch.data.Role
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Cyan,
-    onPrimary = BleuMarine,
-    secondary = GrisClair,
-    onSecondary = BleuMarine,
-    tertiary = CyanClair,
-    onTertiary = BleuMarine,
-    background = FondNuit,
-    onBackground = TexteNuit,
-    surface = SurfaceNuit,
-    onSurface = TexteNuit,
-    surfaceVariant = BleuMarineClair,
-    onSurfaceVariant = GrisClair,
-    surfaceContainerHighest = CarteNuit
+/** Choisit la palette selon le rôle de l'utilisateur (null = personne n'est connecté) et le mode. */
+fun paletteDe(role: Role?, sombre: Boolean): Palette = when (role) {
+    null -> if (sombre) BaseSombre else BaseClair
+    Role.PASSAGER -> if (sombre) PassagerSombre else PassagerClair
+    Role.PILOTE -> if (sombre) PiloteSombre else PiloteClair
+    Role.AGENT_DE_BORD -> if (sombre) AgentSombre else AgentClair
+    Role.ADMINISTRATEUR -> if (sombre) AdminSombre else AdminClair
+}
+
+/** Le ColorScheme Material 3 complet pour ce rôle et ce mode. */
+fun schemaCouleurs(role: Role?, sombre: Boolean): ColorScheme {
+    val p = paletteDe(role, sombre)
+    return if (sombre) p.versSchemaSombre() else p.versSchemaClair()
+}
+
+// On remplit aussi les rôles « container » : sinon Material 3 garde ses teintes violettes
+// par défaut pour les cartes, les dialogues, les puces sélectionnées, etc.
+private fun Palette.versSchemaClair(): ColorScheme = lightColorScheme(
+    primary = primaire, onPrimary = surPrimaire,
+    primaryContainer = secondaire, onPrimaryContainer = surSecondaire,
+    secondary = secondaire, onSecondary = surSecondaire,
+    secondaryContainer = secondaire, onSecondaryContainer = surSecondaire,
+    tertiary = tertiaire, onTertiary = Color.White,
+    background = fond, onBackground = texte,
+    surface = fond, onSurface = texte,
+    surfaceVariant = carte, onSurfaceVariant = texte,
+    surfaceContainerLowest = fond, surfaceContainerLow = fond,
+    surfaceContainer = carte, surfaceContainerHigh = carte, surfaceContainerHighest = carte
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = BleuMarine,
-    onPrimary = Color.White,
-    secondary = GrisArdoise,
-    onSecondary = Color.White,
-    tertiary = Cyan,
-    onTertiary = BleuMarine,
-    background = FondJour,
-    onBackground = BleuMarine,
-    surface = Color.White,
-    onSurface = BleuMarine,
-    surfaceVariant = CarteJour,
-    onSurfaceVariant = BleuMarineClair,
-    surfaceContainerHighest = CarteJour
+private fun Palette.versSchemaSombre(): ColorScheme = darkColorScheme(
+    primary = primaire, onPrimary = surPrimaire,
+    primaryContainer = secondaire, onPrimaryContainer = surSecondaire,
+    secondary = secondaire, onSecondary = surSecondaire,
+    secondaryContainer = secondaire, onSecondaryContainer = surSecondaire,
+    tertiary = tertiaire, onTertiary = fond,
+    background = fond, onBackground = texte,
+    surface = fond, onSurface = texte,
+    surfaceVariant = carte, onSurfaceVariant = texte,
+    surfaceContainerLowest = fond, surfaceContainerLow = fond,
+    surfaceContainer = carte, surfaceContainerHigh = carte, surfaceContainerHighest = carte
 )
 
-
+/**
+ * Thème de l'application.
+ * - role : rôle de l'utilisateur connecté (null avant la connexion) → une palette par rôle
+ * - darkTheme : mode sombre du téléphone
+ * Pas de couleurs dynamiques (Android 12+) : on veut toujours NOS couleurs.
+ */
 @Composable
 fun FlightSearchTheme(
+    role: Role? = null,
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = schemaCouleurs(role, darkTheme),
         typography = Typography,
         content = content
     )

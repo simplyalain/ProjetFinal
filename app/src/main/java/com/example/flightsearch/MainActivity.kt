@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.flightsearch.ui.comptes.AuthViewModel
 import com.example.flightsearch.ui.navigation.AppNavigation
 import com.example.flightsearch.ui.theme.FlightSearchTheme
+import com.example.flightsearch.ui.theme.ThemeViewModel
 
 /*class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +29,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            FlightSearchTheme {
+            // Le rôle de l'utilisateur connecté choisit la palette du thème
+            val themeViewModel: ThemeViewModel =
+                viewModel(factory = ThemeViewModel.Factory)
+            val role by themeViewModel.role.collectAsState()
+
+            FlightSearchTheme(role = role) {
 
                 val authViewModel: AuthViewModel =
                     viewModel(factory = AuthViewModel.Factory)
