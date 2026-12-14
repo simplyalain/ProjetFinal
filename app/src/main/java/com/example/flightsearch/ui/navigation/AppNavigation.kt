@@ -20,10 +20,11 @@ import com.example.flightsearch.ui.comptes.RoutesComptes
 import com.example.flightsearch.ui.FlightSearchApp
 
 @Composable
+
 fun AppNavigation(
-    etatSession: EtatSession
+    etatSession: EtatSession,
+    navController: NavHostController = rememberNavController()
 ) {
-    val navController = rememberNavController()
 
     val authViewModel: AuthViewModel =
         viewModel(factory = AuthViewModel.Factory)
