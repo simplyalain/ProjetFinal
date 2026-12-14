@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,9 +21,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.flightsearch.api.Avion
@@ -143,6 +147,48 @@ private fun LigneInfo(libelle: String, valeur: String) {
     }
 }
 
+// ===================== TABLETTE : LISTE + DÉTAIL =====================
+
+/**
+ * Pour les grands écrans : la liste à gauche, le détail de l'avion choisi à droite.
+ * Réutilise les deux écrans existants ; chaque moitié prend la même largeur (weight 1f).
+ */
+@Composable
+fun AvionsListeEtDetail(
+    uiState: AvionsUiState,
+    onReessayer: () -> Unit,
+    avionChoisi: Avion?,
+    onAvionClic: (Avion) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier.fillMaxSize()) {
+        AvionsScreen(
+            uiState = uiState,
+            onReessayer = onReessayer,
+            onAvionClic = onAvionClic,
+            modifier = Modifier.weight(1f)
+        )
+
+        VerticalDivider()
+
+        if (avionChoisi == null) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Choisissez un avion dans la liste.")
+            }
+        } else {
+            AvionDetailScreen(
+                avion = avionChoisi,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
 // ===================== APERÇUS =====================
 
 private val avionExemple = Avion(
@@ -173,6 +219,23 @@ private fun AvionDetailScreenPreview() {
     FlightSearchTheme {
         Surface {
             AvionDetailScreen(avion = avionExemple)
+        }
+    }
+}
+
+@Preview(showBackground = true, device = Devices.TABLET, name = "Tablette")
+@Composable
+private fun AvionsListeEtDetailPreview() {
+    FlightSearchTheme {
+        Surface {
+            AvionsListeEtDetail(
+                uiState = AvionsUiState.Succes(
+                    listOf(avionExemple, avionExemple.copy(icao24 = "a1b2c3", indicatif = "WJA123"))
+                ),
+                onReessayer = {},
+                avionChoisi = avionExemple,
+                onAvionClic = {}
+            )
         }
     }
 }

@@ -1,10 +1,14 @@
 
 package com.example.flightsearch.ui.navigation
 
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -22,6 +26,7 @@ import com.example.flightsearch.ui.comptes.ProfilScreen
 import com.example.flightsearch.ui.comptes.RoutesComptes
 import com.example.flightsearch.ui.FlightSearchApp
 import com.example.flightsearch.ui.avions.AvionDetailScreen
+import com.example.flightsearch.ui.avions.AvionsListeEtDetail
 import com.example.flightsearch.ui.avions.AvionsScreen
 import com.example.flightsearch.ui.avions.AvionsViewModel
 import com.example.flightsearch.ui.avions.EcranAvecRetour
@@ -34,7 +39,8 @@ private const val CLE_COMPTE_CREE = "compte_cree"
 
 fun AppNavigation(
     etatSession: EtatSession,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    largeurEcran: WindowWidthSizeClass = WindowWidthSizeClass.Compact
 ) {
 
     val authViewModel: AuthViewModel =
@@ -108,14 +114,29 @@ fun AppNavigation(
                 titre = "Avions en direct",
                 onRetour = { navController.popBackStack() }
             ) { modifier ->
-                AvionsScreen(
-                    uiState = avionsViewModel.avionsUiState,
-                    onReessayer = avionsViewModel::getAvions,
-                    onAvionClic = { avion ->
-                        navController.navigate(RoutesAvions.detail(avion.icao24))
-                    },
-                    modifier = modifier
-                )
+                if (largeurEcran == WindowWidthSizeClass.Compact) {
+                    // Téléphone : un clic ouvre l'écran détail
+                    AvionsScreen(
+                        uiState = avionsViewModel.avionsUiState,
+                        onReessayer = avionsViewModel::getAvions,
+                        onAvionClic = { avion ->
+                            navController.navigate(RoutesAvions.detail(avion.icao24))
+                        },
+                        modifier = modifier
+                    )
+                } else {
+                    // Tablette : liste à gauche, détail à droite, sur le même écran.
+                    // rememberSaveable garde l'avion choisi quand on tourne l'appareil.
+                    var icao24Choisi by rememberSaveable { mutableStateOf<String?>(null) }
+
+                    AvionsListeEtDetail(
+                        uiState = avionsViewModel.avionsUiState,
+                        onReessayer = avionsViewModel::getAvions,
+                        avionChoisi = icao24Choisi?.let { avionsViewModel.getAvion(it) },
+                        onAvionClic = { avion -> icao24Choisi = avion.icao24 },
+                        modifier = modifier
+                    )
+                }
             }
         }
 

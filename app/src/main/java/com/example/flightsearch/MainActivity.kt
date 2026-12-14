@@ -3,6 +3,8 @@ package com.example.flightsearch
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,6 +27,7 @@ import com.example.flightsearch.ui.theme.ThemeViewModel
 
 class MainActivity : ComponentActivity() {
 
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -41,8 +44,12 @@ class MainActivity : ComponentActivity() {
 
                 val etatSession by authViewModel.etatSession.collectAsState()
 
+                // Largeur de la fenêtre : Compact (téléphone), Medium ou Expanded (tablette)
+                val tailleFenetre = calculateWindowSizeClass(this)
+
                 AppNavigation(
-                    etatSession = etatSession
+                    etatSession = etatSession,
+                    largeurEcran = tailleFenetre.widthSizeClass
                 )
             }
         }

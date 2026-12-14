@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import com.example.flightsearch.api.Avion
 import com.example.flightsearch.data.ErreurAuth
 import com.example.flightsearch.ui.avions.AvionDetailScreen
+import com.example.flightsearch.ui.avions.AvionsListeEtDetail
 import com.example.flightsearch.ui.avions.AvionsScreen
 import com.example.flightsearch.ui.avions.AvionsUiState
 import com.example.flightsearch.ui.comptes.AuthUiState
@@ -173,6 +174,46 @@ class ContenuEcransTest {
         }
 
         composeTestRule.onNodeWithText("Avion introuvable.").assertIsDisplayed()
+    }
+
+    // ===================== TABLETTE : LISTE + DÉTAIL =====================
+
+    @Test
+    fun tablette_aucunAvionChoisi_afficheInvitation() {
+        composeTestRule.setContent {
+            FlightSearchTheme {
+                AvionsListeEtDetail(
+                    uiState = AvionsUiState.Succes(listOf(avionEnVol, avionAuSol)),
+                    onReessayer = {},
+                    avionChoisi = null,
+                    onAvionClic = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("ACA871").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Choisissez un avion dans la liste.").assertIsDisplayed()
+    }
+
+    @Test
+    fun tablette_avionChoisi_afficheListeEtDetailEnMemeTemps() {
+        composeTestRule.setContent {
+            FlightSearchTheme {
+                AvionsListeEtDetail(
+                    uiState = AvionsUiState.Succes(listOf(avionEnVol, avionAuSol)),
+                    onReessayer = {},
+                    avionChoisi = avionEnVol,
+                    onAvionClic = {}
+                )
+            }
+        }
+
+        // La liste (à gauche) est toujours là…
+        composeTestRule.onNodeWithText("WJA123").assertIsDisplayed()
+        // …et le détail (à droite) est affiché en même temps
+        composeTestRule.onNodeWithText("Identifiant ICAO24").assertIsDisplayed()
+        composeTestRule.onNodeWithText("433 km/h").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Choisissez un avion dans la liste.").assertDoesNotExist()
     }
 
     // ===================== ÉCRAN DE CONNEXION =====================
