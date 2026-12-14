@@ -39,6 +39,7 @@ import com.example.flightsearch.data.Favorite
 fun FlightSearchApp(
     onVersProfil: () -> Unit,
     onDeconnexion: () -> Unit,
+    onVersAvions: () -> Unit = {},
     viewModel: FlightViewModel = viewModel(factory = FlightViewModel.Factory)
 ) {
     val recherche by viewModel.recherche.collectAsState()
@@ -54,6 +55,10 @@ fun FlightSearchApp(
                     Text("Flight Search")
                 },
                 actions = {
+                    TextButton(onClick = onVersAvions) {
+                        Text("Avions")
+                    }
+
                     TextButton(onClick = onVersProfil) {
                         Text("Mon profil")
                     }
