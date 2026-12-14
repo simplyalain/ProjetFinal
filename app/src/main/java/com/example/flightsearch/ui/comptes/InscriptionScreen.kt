@@ -27,7 +27,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -101,7 +100,7 @@ fun InscriptionContenu(
                 onValueChange = onNom,
                 label = { Text("Nom") },
                 singleLine = true,
-                modifier = largeur//.testTag(TestTags.CHAMP_NOM)
+                modifier = largeur
             )
             OutlinedTextField(
                 value = etat.courriel,
@@ -109,7 +108,7 @@ fun InscriptionContenu(
                 label = { Text("Courriel") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                modifier = largeur//.testTag(TestTags.CHAMP_COURRIEL)
+                modifier = largeur
             )
             OutlinedTextField(
                 value = etat.motDePasse,
@@ -118,7 +117,7 @@ fun InscriptionContenu(
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = largeur//.testTag(TestTags.CHAMP_MOT_DE_PASSE)
+                modifier = largeur
             )
             OutlinedTextField(
                 value = etat.confirmation,
@@ -127,7 +126,7 @@ fun InscriptionContenu(
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = largeur//.testTag(TestTags.CHAMP_CONFIRMATION)
+                modifier = largeur
             )
 
             SelecteurRole(
@@ -142,14 +141,14 @@ fun InscriptionContenu(
                 Text(
                     text = it.message(),
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier//.testTag(TestTags.MESSAGE_ERREUR)
+                    modifier = Modifier
                 )
             }
 
             Button(
                 onClick = onInscription,
                 enabled = !etat.enCours,
-                modifier = largeur//.testTag(TestTags.BOUTON_INSCRIPTION)
+                modifier = largeur
             ) {
                 if (etat.enCours) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -160,7 +159,7 @@ fun InscriptionContenu(
 
             TextButton(
                 onClick = onVersConnexion,
-                modifier = Modifier//.testTag(TestTags.BOUTON_VERS_CONNEXION)
+                modifier = Modifier
             ) {
                 Text("J'ai déjà un compte")
             }

@@ -13,18 +13,6 @@ import com.example.flightsearch.ui.navigation.AppNavigation
 import com.example.flightsearch.ui.theme.FlightSearchTheme
 import com.example.flightsearch.ui.theme.ThemeViewModel
 
-/*class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            FlightSearchTheme {
-                FlightSearchApp()
-            }
-        }
-    }
-}*/
-
 class MainActivity : ComponentActivity() {
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)

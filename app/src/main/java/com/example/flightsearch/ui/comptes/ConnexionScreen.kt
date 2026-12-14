@@ -25,7 +25,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -52,7 +51,6 @@ fun ConnexionScreen(
         messageConfirmation = messageConfirmation,
         modifier = modifier
     )
-    //TestInscription()
 }
 
 
@@ -92,7 +90,6 @@ fun ConnexionContenu(
                 modifier = Modifier
                     .widthIn(max = 480.dp)
                     .fillMaxWidth()
-                    //.testTag(TestTags.CHAMP_COURRIEL)
             )
             OutlinedTextField(
                 value = etat.motDePasse,
@@ -104,7 +101,6 @@ fun ConnexionContenu(
                 modifier = Modifier
                     .widthIn(max = 480.dp)
                     .fillMaxWidth()
-                    //.testTag(TestTags.CHAMP_MOT_DE_PASSE)
             )
 
             // Message de confirmation (ex. : après une inscription réussie)
@@ -120,7 +116,7 @@ fun ConnexionContenu(
                 Text(
                     text = it.message(),
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier//.testTag(TestTags.MESSAGE_ERREUR)
+                    modifier = Modifier
                 )
             }
 
@@ -130,7 +126,6 @@ fun ConnexionContenu(
                 modifier = Modifier
                     .widthIn(max = 480.dp)
                     .fillMaxWidth()
-                    //.testTag(TestTags.BOUTON_CONNEXION)
             ) {
                 if (etat.enCours) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -141,7 +136,7 @@ fun ConnexionContenu(
 
             TextButton(
                 onClick = onVersInscription,
-                modifier = Modifier//.testTag(TestTags.BOUTON_VERS_INSCRIPTION)
+                modifier = Modifier
             ) {
                 Text("Pas encore de compte ? S'inscrire")
             }

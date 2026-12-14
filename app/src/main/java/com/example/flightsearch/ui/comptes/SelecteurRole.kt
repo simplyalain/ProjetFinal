@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.flightsearch.data.Role
 import androidx.compose.ui.semantics.Role as RoleSemantique
@@ -32,7 +31,6 @@ fun SelecteurRole(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    //.testTag(TestTags.role(role.name))
                     .selectable(
                         selected = role == roleChoisi,
                         onClick = { onChoix(role) },
